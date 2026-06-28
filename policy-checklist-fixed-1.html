@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --navy:     #0D1B2A;
+    --steel:    #1E3A5F;
+    --sky:      #2D7DD2;
+    --ice:      #E8F4FD;
+    --mint:     #00C49A;
+    --amber:    #F4A261;
+    --red:      #E63946;
+    --slate:    #4A5568;
+    --mist:     #F7F9FC;
+    --border:   #D1DCE8;
+    --white:    #FFFFFF;
+  }
+
+
+  @media print {
+    body { background: white; padding: 0; }
+    .header, .container > .section-card, .submit-zone { display: none !important; }
+    #summary-section { display: block !important; margin: 0; }
+    #summary-section > div:first-child button { display: none; }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--mist);
+    color: var(--navy);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--steel) 100%);
+    color: white;
+    padding: 36px 40px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    right: -60px; top: -60px;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: rgba(45,125,210,0.15);
+    pointer-events: none;
+  }
+  .header-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--mint);
+    margin-bottom: 10px;
+  }
+  .header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    max-width: 480px;
+  }
+  .progress-bar-wrap {
+    margin-top: 22px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 6px;
+    height: 6px;
+    position: relative;
+    z-index: 1;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--mint), var(--sky));
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── Body ── */
+  .container {
+    max-width: 780px;
+    margin: 32px auto 0;
+    padding: 0 20px;
+  }
+
+  /* ── Section card ── */
+  .section-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .section-card:focus-within {
+    box-shadow: 0 0 0 2px var(--sky);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .step-badge {
+    flex-shrink: 0;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--ice);
+    color: var(--sky);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, color 0.2s;
+  }
+  .section-card.complete .step-badge {
+    background: var(--mint);
+    color: white;
+  }
+  .card-title {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    padding-top: 6px;
+    line-height: 1.4;
+  }
+  .card-title small {
+    display: block;
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--slate);
+    margin-top: 2px;
+  }
+  .chevron {
+    flex-shrink: 0;
+    margin-top: 8px;
+    width: 16px; height: 16px;
+    color: var(--slate);
+    transition: transform 0.2s;
+  }
+  .section-card.open .chevron { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--border);
+  }
+  .section-card.open .card-body { display: block; }
+
+  /* ── Inputs ── */
+  label.field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--slate);
+    margin: 16px 0 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: var(--navy);
+    background: var(--mist);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--sky);
+    background: white;
+  }
+
+  .radio-group, .checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .radio-group label, .checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--mist);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--navy);
+  }
+  .radio-group label:hover, .checkbox-group label:hover {
+    border-color: var(--sky);
+    background: var(--ice);
+  }
+  .radio-group input[type="radio"],
+  .checkbox-group input[type="checkbox"] {
+    width: 15px; height: 15px;
+    accent-color: var(--sky);
+    cursor: pointer;
+  }
+
+  /* ── SDD result ── */
+  .sdd-result {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #E8F8F4, #EDF6FF);
+    border: 1.5px solid var(--mint);
+    border-radius: 10px;
+    display: none;
+  }
+  .sdd-result.visible { display: block; }
+  .sdd-result-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--mint);
+    margin-bottom: 4px;
+  }
+  .sdd-result-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .sdd-formula-note {
+    font-size: 11px;
+    color: var(--slate);
+    margin-top: 4px;
+  }
+
+  /* ── Conditional panel ── */
+  .conditional-panel {
+    display: none;
+    margin-top: 12px;
+    padding: 14px;
+    background: var(--ice);
+    border-left: 3px solid var(--sky);
+    border-radius: 0 8px 8px 0;
+  }
+  .conditional-panel.visible { display: block; }
+  .conditional-panel label.field-label { margin-top: 0; }
+
+  /* ── IPT panel ── */
+  .ipt-panel {
+    display: none;
+    margin-top: 12px;
+    padding: 14px;
+    background: #FFF8EE;
+    border-left: 3px solid var(--amber);
+    border-radius: 0 8px 8px 0;
+  }
+  .ipt-panel.visible { display: block; }
+  .ipt-note {
+    font-size: 12px;
+    color: #8a5a00;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+  }
+
+  /* ── Submit ── */
+  .submit-zone {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 8px;
+    text-align: center;
+  }
+  .submit-btn {
+    background: linear-gradient(135deg, var(--sky), var(--steel));
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 40px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    letter-spacing: 0.3px;
+  }
+  .submit-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .submit-btn:active { transform: translateY(0); }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--navy);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+    z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { background: var(--mint); color: var(--navy); }
+  .toast.error   { background: var(--red); }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<div class="header">
+  <div class="header-tag">Quality Control</div>
+  <h1> Entry Checklist</h1>
+  <p>Complete all fields before submitting. Each section must be verified to ensure accuracy and compliance.</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">0 of 15 sections complete</div>
+</div>
+
+<div class="container">
+
+  <!-- 1. UMR -->
+  <div class="section-card" id="card-1">
+    <div class="card-header" onclick="toggleCard('card-1')">
+      <div class="step-badge">01</div>
+      <div class="card-title">UMR <small>Unique Market Reference</small></div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="card-body">
+      <label class="field-label">UMR Number</label>
+      <input type="text" id="umr" placeholder="e.g. B0507ABCD1234" oninput="markComplete('card-1', this.value)">
+    </div>
+  </div>
+
+  <!-- 2. WPR -->
+  <div class="section-card" id="card-2">
+    <div class="card-header" onclick="toggleCard('card-2')">
+      <div class="step-badge">02</div>
+      <div class="card-title">WPR <small>Written Premium Reference</small></div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="card-body">
+      <label class="field-label">WPR Number</label>
+      <input type="text" id="wpr" placeholder="Enter WPR" oninput="markComplete('card-2', this.value)">
+    </div>
+  </div>
+
+  <!-- 3. LPANs -->
+  <div class="section-card" id="card-3">
+    <div class="card-header" onclick="toggleCard('card-3')">
+      <div class="step-badge">03</div>
+      <div class="card-title">Number of LPANs <small>Auto-calculated from ILU + LIRMA</small></div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="card-body">
+      <!-- ILU + LIRMA inputs -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px;">
+        <div>
+          <label class="field-label" style="margin-top:0">Total ILU LPANs</label>
+          <input type="number" id="total-ilu" placeholder="0" min="0" oninput="check3()">
+        </div>
+        <div>
+          <label class="field-label" style="margin-top:0">Total LIRMA LPANs</label>
+          <input type="number" id="total-lirma" placeholder="0" min="0" oninput="check3()">
+        </div>
+      </div>
+
+      <!-- Auto-calculated total -->
+      <label class="field-label">Total Number of LPANs <span style="color:var(--mint);font-size:10px;margin-left:6px;font-weight:600;letter-spacing:1px">AUTO-CALCULATED</span></label>
+      <div style="position:relative">
+        <input type="number" id="lpans" placeholder="—" readonly
+          style="background:linear-gradient(135deg,#E8F8F4,#EDF6FF);border-color:var(--mint);color:var(--navy);font-weight:700;font-size:16px;font-family:'JetBrains Mono',monospace;cursor:default;">
+        <div style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--mint);font-weight:600;pointer-events:none">
+          ILU + LIRMA
+        </div>
+      </div>
+      <div id="lpan-breakdown" style="display:none;margin-top:8px;padding:10px 14px;background:var(--ice);border-radius:8px;font-size:12px;color:var(--slate);font-family:'JetBrains Mono',monospace;"></div>
+    </div>
+  </div>
+
+  <!-- 4. Class of Business -->
+  <div class="section-card" id="card-4">
+    <div class="card-header" onclick="toggleCard('card-4')">
+      <div class="step-badge">04</div>
+      <div class="card-title">Class of Business</div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="card-body">
+      <label class="field-label">Class of Business</label>
+      <select id="class-business" onchange="markComplete('card-4', this.value)">
+        <option value="">— Select —</option>
+        <option>Marine</option>
+        <option>Aviation</option>
+        <option>Property</option>
+        <option>Casualty</option>
+        <option>Energy</option>
+        <option>Liability</option>
+        <option>Financial Lines</option>
+        <option>Other</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- 5. Delinked LPAN -->
+  <div class="section-card" id="card-5">
+    <div class="card-header" onclick="toggleCard('card-5')">
+      <div class="step-badge">05</div>
+      <div class="card-title">Delinked LPAN</div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="card-body">
+      <label class="field-label">Is there a Delinked LPAN?</label>
+      <div class="radio-group">
+        <label><input type="radio" name="delinked" value="Yes" onchange="markComplete('card-5','yes')"> Yes</label>
+        <label><input type="radio" name="delinked" value="No"  onchange="markComplete('card-5','no')"> No</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Cash LPAN -->
+  <div class="section-card" id="card-6">
+    <div class="card-header" onclick="toggleCard('card-6')">
+      <div class="step-badge">06</div>
+      <div class="card-title">Cash LPAN</div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="card-body">
+      <label class="field-label">Is there a Cash LPAN?</label>
+      <div class="radio-group">
+        <label><input type="radio" name="cashlpan" value="Yes" onchange="markComplete('card-6','yes')"> Yes</label>
+        <label><input type="radio" name="cashlpan" value="No"  onchange="markComplete('card-6','no')"> No</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. OSND -->
+  <div class="section-card" id="card-7">
+    <div class="card-header" onclick="toggleCard('card-7')">
+      <div class="step-badge">07</div>
+      <div class="card-title">OSND Classification <small>NPM or APM</small></div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="card-body">
+      <label class="field-label">OSND belongs to</label>
+      <div class="radio-group">
+        <label><input type="radio" name="osnd" value="NPM" onchange="markComplete('card-7','npm')"> NPM</label>
+        <label><input type="radio" name="osnd" value="APM" onchange="markComplete('card-7','apm')"> APM</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. IPT (NEW) -->
+  <div class="section-card" id="card-8">
+    <div class="card-header" onclick="toggleCard('card-8')">
+      <div class="step-badge">08</div>
+      <div class="card-title">IPT Check <small>EEA or Non-EEA country</small></div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="card-body">
+      <label class="field-label">IPT provided for</label>
+      <div class="radio-group">
+        <label><input type="radio" name="ipt-region" value="EEA"     onchange="handleIPT('EEA')"> EEA</label>
+        <label><input type="radio" name="ipt-region" value="Non-EEA" onchange="handleIPT('Non-EEA')"> Non-EEA</label>
+      </div>
+
+      <!-- EEA conditional -->
+      <div class="ipt-panel" id="ipt-eea-panel">
+        <div class="ipt-note">
+          <span>⚠️</span>
+          <span>For EEA countries, IPT must be added to the net amount before proceeding.</span>
+        </div>
+        <label class="field-label">Has IPT been added to the net amount?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="ipt-added" value="Yes" onchange="markComplete('card-8','yes')"> Yes</label>
+          <label><input type="radio" name="ipt-added" value="No"  onchange="markComplete('card-8','no')"> No – Pending</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Signed Lines -->
+  <div class="section-card" id="card-9">
+    <div class="card-header" onclick="toggleCard('card-9')">
+      <div class="step-badge">09</div>
+      <div class="card-title">Signed Lines Check</div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="card-body">
+      <label class="field-label">Signed lines verified?</label>
+      <div class="radio-group">
+        <label><input type="radio" name="signedlines" value="Yes"     onchange="markComplete('card-9','yes')"> Yes</label>
+        <label><input type="radio" name="signedlines" value="No"      onchange="markComplete('card-9','no')"> No</label>
+        <label><input type="radio" name="signedlines" value="Pending" onchange="markComplete('card-9','pending')"> Pending</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. Entry Type -->
+  <div class="section-card" id="card-10">
+    <div class="card-header" onclick="toggleCard('card-10')">
+      <div class="step-badge">10</div>
+      <div class="card-title">Entry Type <small>Select all that apply</small></div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="card-body">
+      <label class="field-label">Entry Type(s)</label>
+      <div class="checkbox-group" id="entry-types">
+        <label><input type="checkbox" value="NAP" onchange="checkEntryType()"> NAP</label>
+        <label><input type="checkbox" value="AAP" onchange="checkEntryType()"> AAP</label>
+        <label><input type="checkbox" value="NRP" onchange="checkEntryType()"> NRP</label>
+        <label><input type="checkbox" value="ARP" onchange="checkEntryType()"> ARP</label>
+        <label><input type="checkbox" value="JRP" onchange="checkEntryType()"> JRP</label>
+        <label><input type="checkbox" value="JAP" onchange="checkEntryType()"> JAP</label>
+        <label><input type="checkbox" value="CRP" onchange="checkEntryType()"> CRP</label>
+        <label><input type="checkbox" value="CAP" onchange="checkEntryType()"> CAP</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. Country Code -->
+  <div class="section-card" id="card-11">
+    <div class="card-header" onclick="toggleCard('card-11')">
+      <div class="step-badge">11</div>
+      <div class="card-title">Country Code</div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="card-body">
+      <label class="field-label">Country Code</label>
+      <input type="text" id="country-code" placeholder="e.g. GB, US, DE" maxlength="4" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase(); markComplete('card-11', this.value)">
+    </div>
+  </div>
+
+  <!-- 12. VAT Code -->
+  <div class="section-card" id="card-12">
+    <div class="card-header" onclick="toggleCard('card-12')">
+      <div class="step-badge">12</div>
+      <div class="card-title">VAT Code</div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="card-body">
+      <label class="field-label">VAT Code</label>
+      <input type="text" id="vat-code" placeholder="Enter VAT code" oninput="markComplete('card-12', this.value)">
+    </div>
+  </div>
+
+  <!-- 13. TOT -->
+  <div class="section-card" id="card-13">
+    <div class="card-header" onclick="toggleCard('card-13')">
+      <div class="step-badge">13</div>
+      <div class="card-title">TOT <small>Time on Terms (days)</small></div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="card-body">
+      <label class="field-label">TOT (number of days)</label>
+      <input type="number" id="tot" placeholder="e.g. 30" min="0" oninput="calcSDD()">
+    </div>
+  </div>
+
+  <!-- 14. SDD -->
+  <div class="section-card" id="card-14">
+    <div class="card-header" onclick="toggleCard('card-14')">
+      <div class="step-badge">14</div>
+      <div class="card-title">SDD <small>Settlement Due Date — auto-calculated from TOT</small></div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="card-body">
+      <label class="field-label">SDD Base Date</label>
+      <input type="date" id="sdd-base" oninput="calcSDD()">
+
+      <div class="sdd-result" id="sdd-result">
+        <div class="sdd-result-label">Calculated SDD</div>
+        <div class="sdd-result-date" id="sdd-result-date">—</div>
+        <div class="sdd-formula-note" id="sdd-formula-note"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 15. Policy Period -->
+  <div class="section-card" id="card-15">
+    <div class="card-header" onclick="toggleCard('card-15')">
+      <div class="step-badge">15</div>
+      <div class="card-title">Policy Period</div>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="card-body">
+      <label class="field-label">Policy From</label>
+      <input type="date" id="policy-from" oninput="check15()">
+      <label class="field-label">Policy To</label>
+      <input type="date" id="policy-to" oninput="check15()">
+
+      <!-- 15a Extension -->
+      <label class="field-label" style="margin-top:20px">15a. Is it an Extension Period?</label>
+      <div class="radio-group">
+        <label><input type="radio" name="extension" value="Yes" onchange="togglePanel('ext-panel', true);  check15()"> Yes</label>
+        <label><input type="radio" name="extension" value="No"  onchange="togglePanel('ext-panel', false); check15()"> No</label>
+      </div>
+      <div class="conditional-panel" id="ext-panel">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
+            <label class="field-label" style="margin-top:0">Extension Start Date</label>
+            <input type="date" id="ext-date-from" oninput="check15()">
+          </div>
+          <div>
+            <label class="field-label" style="margin-top:0">Extension End Date</label>
+            <input type="date" id="ext-date-to" oninput="check15()">
+          </div>
+        </div>
+      </div>
+
+      <!-- 15b Cancellation -->
+      <label class="field-label" style="margin-top:20px">15b. Is the policy Cancelled?</label>
+      <div class="radio-group">
+        <label><input type="radio" name="cancellation" value="Yes" onchange="togglePanel('cancel-panel', true);  check15()"> Yes</label>
+        <label><input type="radio" name="cancellation" value="No"  onchange="togglePanel('cancel-panel', false); check15()"> No</label>
+      </div>
+      <div class="conditional-panel" id="cancel-panel">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
+            <label class="field-label" style="margin-top:0">Cancellation Start Date</label>
+            <input type="date" id="cancel-date-from" oninput="check15()">
+          </div>
+          <div>
+            <label class="field-label" style="margin-top:0">Cancellation End Date</label>
+            <input type="date" id="cancel-date-to" oninput="check15()">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <div class="submit-zone">
+    <div style="display:flex;gap:12px;">
+      <button class="submit-btn" onclick="submitForm()" style="flex:2;">
+        ✅ Submit &amp; View Summary
+      </button>
+      <button onclick="resetForm()" style="flex:1;padding:14px;background:var(--mist);border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;color:var(--slate);font-family:inherit;transition:background 0.2s;"
+        onmouseover="this.style.background='#fee2e2';this.style.borderColor='var(--red)';this.style.color='var(--red)'"
+        onmouseout="this.style.background='var(--mist)';this.style.borderColor='var(--border)';this.style.color='var(--slate)'">
+        🔄 Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- Summary Table (hidden until submit) -->
+  <div id="summary-section" style="display:none; margin-top:24px;">
+    <div style="background:linear-gradient(135deg,var(--navy) 0%,var(--steel) 100%);color:white;padding:20px 24px;border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--mint);margin-bottom:4px;">SUBMISSION SUMMARY</div>
+        <div style="font-size:18px;font-weight:700;">Policy QC Checklist</div>
+        <div id="summary-meta" style="font-size:12px;color:rgba(255,255,255,0.6);margin-top:3px;"></div>
+      </div>
+      <button onclick="printSummary()" style="background:var(--mint);color:var(--navy);border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">
+        🖨 Print / Save PDF
+      </button>
+    </div>
+    <div style="background:white;border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;overflow:hidden;">
+      <table id="summary-table" style="width:100%;border-collapse:collapse;font-family:'Inter',sans-serif;">
+        <thead>
+          <tr>
+            <th style="background:#1E3A5F;color:white;padding:10px 16px;text-align:left;font-size:12px;letter-spacing:0.5px;width:40px;">#</th>
+            <th style="background:#1E3A5F;color:white;padding:10px 16px;text-align:left;font-size:12px;letter-spacing:0.5px;width:180px;">SECTION</th>
+            <th style="background:#1E3A5F;color:white;padding:10px 16px;text-align:left;font-size:12px;letter-spacing:0.5px;">FIELD</th>
+            <th style="background:#1E3A5F;color:white;padding:10px 16px;text-align:left;font-size:12px;letter-spacing:0.5px;">VALUE</th>
+          </tr>
+        </thead>
+        <tbody id="summary-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  const TOTAL = 15;
+  const completed = new Set();
+
+  function toggleCard(id) {
+    const card = document.getElementById(id);
+    card.classList.toggle('open');
+  }
+
+  function markComplete(cardId, val) {
+    const card = document.getElementById(cardId);
+    if (val && val.toString().trim() !== '') {
+      completed.add(cardId);
+      card.classList.add('complete');
+    } else {
+      completed.delete(cardId);
+      card.classList.remove('complete');
+    }
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const pct = Math.round((completed.size / TOTAL) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent =
+      completed.size + ' of ' + TOTAL + ' sections complete';
+  }
+
+  function check3() {
+    const ilu   = parseInt(document.getElementById('total-ilu').value)   || 0;
+    const lirma = parseInt(document.getElementById('total-lirma').value) || 0;
+    const total = ilu + lirma;
+    const lpansInput    = document.getElementById('lpans');
+    const breakdown     = document.getElementById('lpan-breakdown');
+
+    if (ilu > 0 || lirma > 0) {
+      lpansInput.value = total;
+      breakdown.style.display = 'block';
+      breakdown.textContent = 'ILU (' + ilu + ')  +  LIRMA (' + lirma + ')  =  ' + total + ' LPANs';
+      markComplete('card-3', 'ok');
+    } else {
+      lpansInput.value = '';
+      breakdown.style.display = 'none';
+      markComplete('card-3', '');
+    }
+  }
+
+  function checkEntryType() {
+    const checked = document.querySelectorAll('#entry-types input:checked');
+    markComplete('card-10', checked.length > 0 ? 'ok' : '');
+  }
+
+  function handleIPT(val) {
+    const panel = document.getElementById('ipt-eea-panel');
+    if (val === 'EEA') {
+      panel.classList.add('visible');
+      // complete only after confirming IPT added
+    } else {
+      panel.classList.remove('visible');
+      markComplete('card-8', 'non-eea');
+    }
+  }
+
+  function togglePanel(panelId, show) {
+    const p = document.getElementById(panelId);
+    if (show) p.classList.add('visible');
+    else p.classList.remove('visible');
+  }
+
+  function check15() {
+    const from = document.getElementById('policy-from').value;
+    const to   = document.getElementById('policy-to').value;
+    const ext  = document.querySelector('input[name="extension"]:checked');
+    const can  = document.querySelector('input[name="cancellation"]:checked');
+    const ok = from && to && ext && can;
+    markComplete('card-15', ok ? 'ok' : '');
+  }
+
+  function calcSDD() {
+    const baseInput = document.getElementById('sdd-base').value;
+    const totInput  = document.getElementById('tot').value;
+    const result    = document.getElementById('sdd-result');
+    const dateEl    = document.getElementById('sdd-result-date');
+    const noteEl    = document.getElementById('sdd-formula-note');
+
+    // Fix 1: Mark card-13 (TOT) complete as soon as a value is entered
+    markComplete('card-13', totInput !== '' ? totInput : '');
+
+    if (baseInput && totInput !== '') {
+      const base = new Date(baseInput);
+      const days = parseInt(totInput, 10);
+      base.setDate(base.getDate() + days);
+      const formatted = base.toLocaleDateString('en-GB', {
+        day: '2-digit', month: 'short', year: 'numeric'
+      });
+      dateEl.textContent = formatted;
+      noteEl.textContent = 'Base date + ' + days + ' TOT day(s)';
+      result.classList.add('visible');
+      markComplete('card-14', 'ok');
+    } else {
+      result.classList.remove('visible');
+      markComplete('card-14', '');
+    }
+  }
+
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + (type || '');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  function collectFormData() {
+    // Entry types
+    const entryChecked = [...document.querySelectorAll('#entry-types input:checked')].map(i => i.value);
+
+    // Extension
+    const extVal    = document.querySelector('input[name="extension"]:checked');
+    const cancelVal = document.querySelector('input[name="cancellation"]:checked');
+
+    // SDD calculated
+    const sddBase = document.getElementById('sdd-base').value;
+    const tot     = document.getElementById('tot').value;
+    let sddCalc   = '—';
+    if (sddBase && tot) {
+      const d = new Date(sddBase);
+      d.setDate(d.getDate() + parseInt(tot, 10));
+      sddCalc = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    return {
+      umr:          document.getElementById('umr').value || '—',
+      wpr:          document.getElementById('wpr').value || '—',
+      ilu:          document.getElementById('total-ilu').value || '0',
+      lirma:        document.getElementById('total-lirma').value || '0',
+      lpans:        document.getElementById('lpans').value || '0',
+      classBiz:     document.getElementById('class-business').value || '—',
+      delinked:     document.querySelector('input[name="delinked"]:checked')?.value || '—',
+      cashLpan:     document.querySelector('input[name="cashlpan"]:checked')?.value || '—',
+      osnd:         document.querySelector('input[name="osnd"]:checked')?.value || '—',
+      iptRegion:    document.querySelector('input[name="ipt-region"]:checked')?.value || '—',
+      iptAdded:     document.querySelector('input[name="ipt-added"]:checked')?.value || 'N/A',
+      signedLines:  document.querySelector('input[name="signedlines"]:checked')?.value || '—',
+      entryTypes:   entryChecked.length ? entryChecked.join(', ') : '—',
+      countryCode:  document.getElementById('country-code').value || '—',
+      vatCode:      document.getElementById('vat-code').value || '—',
+      tot:          tot || '—',
+      sddBase:      sddBase || '—',
+      sddCalc,
+      policyFrom:   document.getElementById('policy-from').value || '—',
+      policyTo:     document.getElementById('policy-to').value || '—',
+      extension:    extVal?.value || '—',
+      extDateFrom:  document.getElementById('ext-date-from').value || 'N/A',
+      extDateTo:    document.getElementById('ext-date-to').value || 'N/A',
+      cancellation: cancelVal?.value || '—',
+      cancelDateFrom: document.getElementById('cancel-date-from').value || 'N/A',
+      cancelDateTo:   document.getElementById('cancel-date-to').value || 'N/A',
+    };
+  }
+
+  function fmtDate(v) {
+    if (!v || v === '—' || v === 'N/A') return v || '—';
+    const dt = new Date(v);
+    return isNaN(dt) ? v : dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  function submitForm() {
+    if (completed.size < TOTAL) {
+      const missing = TOTAL - completed.size;
+      showToast('⚠ ' + missing + ' section(s) still incomplete.', 'error');
+      for (let i = 1; i <= TOTAL; i++) {
+        const id = 'card-' + i;
+        if (!completed.has(id)) {
+          const el = document.getElementById(id);
+          el.classList.add('open');
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          break;
+        }
+      }
+      return;
+    }
+
+    const d = collectFormData();
+
+    // Build table rows
+    const rows = [
+      ['1',   'UMR',                       'Unique Market Reference',          d.umr],
+      ['2',   'WPR',                        'Written Premium Reference',        d.wpr],
+      ['3',   'LPANs',                      'Total ILU LPANs',                  d.ilu],
+      ['3',   'LPANs',                      'Total LIRMA LPANs',                d.lirma],
+      ['3',   'LPANs',                      'Total LPANs (ILU + LIRMA)',        d.lpans],
+      ['4',   'Class of Business',          'Class',                            d.classBiz],
+      ['5',   'Delinked LPAN',             'Is there a Delinked LPAN?',        d.delinked],
+      ['6',   'Cash LPAN',                  'Is there a Cash LPAN?',            d.cashLpan],
+      ['7',   'OSND Classification',        'OSND belongs to',                  d.osnd],
+      ['8',   'IPT Check',                  'Region',                           d.iptRegion],
+      ['8',   'IPT Check',                  'IPT added to net amount',          d.iptAdded],
+      ['9',   'Signed Lines Check',         'Verified',                         d.signedLines],
+      ['10',  'Entry Type',                 'Selected Type(s)',                 d.entryTypes],
+      ['11',  'Country Code',               'Code',                             d.countryCode],
+      ['12',  'VAT Code',                   'VAT Code',                         d.vatCode],
+      ['13',  'TOT (Time on Terms)',        'Days',                             d.tot],
+      ['14',  'SDD',                        'Base Date',                        fmtDate(d.sddBase)],
+      ['14',  'SDD',                        'Calculated SDD (Base + TOT)',      d.sddCalc],
+      ['15',  'Policy Period',              'From',                             fmtDate(d.policyFrom)],
+      ['15',  'Policy Period',              'To',                               fmtDate(d.policyTo)],
+      ['15a', 'Policy Extension',           'Extension Period?',                d.extension],
+      ['15a', 'Policy Extension',           'Extension Start Date',             fmtDate(d.extDateFrom)],
+      ['15a', 'Policy Extension',           'Extension End Date',               fmtDate(d.extDateTo)],
+      ['15b', 'Policy Cancellation',        'Policy Cancelled?',                d.cancellation],
+      ['15b', 'Policy Cancellation',        'Cancellation Start Date',          fmtDate(d.cancelDateFrom)],
+      ['15b', 'Policy Cancellation',        'Cancellation End Date',            fmtDate(d.cancelDateTo)],
+    ];
+
+    const tbody = document.getElementById('summary-tbody');
+    tbody.innerHTML = '';
+
+    // Group rows by section number for merged cells look using background bands
+    const sectionColors = {};
+    const palette = ['#ffffff', '#F0F6FF'];
+    let colorIdx = 0, lastNum = null;
+    rows.forEach(r => {
+      if (r[0] !== lastNum) { if (lastNum !== null) colorIdx = 1 - colorIdx; lastNum = r[0]; }
+      sectionColors[r[0]] = sectionColors[r[0]] || palette[colorIdx];
+    });
+
+    rows.forEach(row => {
+      const bg = sectionColors[row[0]];
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid #E2EAF4';
+      [row[0], row[1], row[2], row[3]].forEach((cell, ci) => {
+        const td = document.createElement('td');
+        td.style.cssText = 'padding:9px 16px;font-size:13px;color:#0D1B2A;background:' + bg + ';';
+        if (ci === 0) td.style.fontFamily = "'JetBrains Mono', monospace";
+        if (ci === 0) td.style.color = '#2D7DD2';
+        if (ci === 1) td.style.fontWeight = '600';
+        if (ci === 3) { td.style.fontWeight = '500'; td.style.color = cell === '—' ? '#9aacbe' : '#0D1B2A'; }
+        td.textContent = cell;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+
+    // Show summary and set meta
+    document.getElementById('summary-meta').textContent =
+      'UMR: ' + d.umr + '  ·  Submitted: ' + new Date().toLocaleString('en-GB');
+    const sec = document.getElementById('summary-section');
+    sec.style.display = 'block';
+    sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showToast('✓ Summary generated below.', 'success');
+  }
+
+  function printSummary() {
+    window.print();
+  }
+
+  function resetForm() {
+    if (!confirm('Reset all fields? All entries will be cleared.')) return;
+
+    // Text & number inputs
+    ['umr','wpr','total-ilu','total-lirma','lpans','country-code','vat-code','tot','sdd-base',
+     'policy-from','policy-to','ext-date-from','ext-date-to','cancel-date-from','cancel-date-to'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+
+    // Selects
+    document.getElementById('class-business').value = '';
+
+    // Radios & checkboxes
+    document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(el => el.checked = false);
+
+    // Hide conditional panels
+    ['ipt-eea-panel','ext-panel','cancel-panel'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('visible');
+    });
+
+    // Hide SDD result
+    document.getElementById('sdd-result').classList.remove('visible');
+
+    // Hide LPAN breakdown
+    const bd = document.getElementById('lpan-breakdown');
+    if (bd) bd.style.display = 'none';
+
+    // Reset progress
+    completed.clear();
+    document.querySelectorAll('.section-card').forEach(c => c.classList.remove('complete'));
+    updateProgress();
+
+    // Scroll to top
+    document.getElementById('summary-section').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast('🔄 Checklist has been reset.', '');
+  }
+
+  // Open first card by default
+  document.getElementById('card-1').classList.add('open');
+
+</script>
+</body>
+</html>
